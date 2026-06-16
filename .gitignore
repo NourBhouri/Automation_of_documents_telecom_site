@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local Word files folder for uploads
+fichiers originales/
+
+# Generated Word files folder
+fichiés générés/
+
+# Common local environment files
+.venv/
+venv/
+.env

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tunisie Télécom — Gestion des Consultations</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet" />
+    <style>
+  :root {
+    --red: #E8001D;
+    --red-dark: #b5001a;
+    --ink: #0D0D0D;
+    --paper: #F5F3EE;
+    --warm-gray: #C8C4BB;
+    --light-gray: #E9E7E2;
+    --success: #1A7F4B;
+    --muted: #6B6760;
+    --border: #D4D0C8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: white;
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-img {
+    width: 42px;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+  .logo-badge {
+    background: var(--red);
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: white;
+  }
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--warm-gray);
+    letter-spacing: 1px;
+  }
+
+  .header-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--warm-gray);
+    letter-spacing: 0.5px;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* STEPS */
+  .steps-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: white;
+  }
+  .step-item {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .step-item:last-child { border-right: none; }
+  .step-item.active { background: var(--ink); }
+  .step-item.done { background: var(--light-gray); }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .step-item.active .step-num { background: var(--red); color: white; }
+  .step-item.done .step-num { background: var(--success); color: white; }
+  .step-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    color: var(--muted);
+  }
+  .step-item.active .step-label { color: white; }
+  .step-item.done .step-label { color: var(--ink); }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 1.8rem;
+  }
+
+  /* GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  input, textarea, select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    color: var(--ink);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--ink);
+  }
+  input.auto-filled {
+    border-color: var(--success);
+    background: #f0faf4;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* FILE UPLOAD ZONES */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--ink); background: var(--light-gray); }
+  .upload-zone.has-file { border-color: var(--success); border-style: solid; background: #f0faf4; }
+  .upload-zone.dragging { border-color: var(--red); background: #fff0f0; }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%; border: none; padding: 0;
+  }
+  .upload-icon {
+    font-size: 22px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .upload-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .upload-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .upload-filename {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--success);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* LETTRES TABLE */
+  .lettres-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+    font-size: 14px;
+  }
+  .lettres-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--light-gray);
+    border: 1px solid var(--border);
+  }
+  .lettres-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: white;
+    vertical-align: middle;
+  }
+  .lettres-table input {
+    border: none;
+    padding: 4px 0;
+    background: transparent;
+    width: 100%;
+    font-size: 13px;
+  }
+  .lettres-table input:focus { border-bottom: 1px solid var(--ink); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--light-gray);
+    color: var(--muted);
+  }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; align-items: center; }
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+  }
+  .btn-primary:hover { background: #333; }
+  .btn-danger {
+    background: var(--red);
+    color: white;
+  }
+  .btn-danger:hover { background: var(--red-dark); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* SUMMARY CARD */
+  .summary-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .summary-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--light-gray);
+    letter-spacing: 0.3px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; }
+  .summary-val { font-weight: 500; text-align: right; max-width: 60%; word-break: break-word; }
+
+  /* DOCS LIST */
+  .docs-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+  .doc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+  }
+  .doc-icon { font-size: 18px; }
+  .doc-name { flex: 1; font-weight: 500; }
+  .filename-input {
+    flex: 1.5;
+    min-width: 120px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fcfcfc;
+  }
+  .filename-input:focus {
+    border-color: var(--ink);
+    outline: none;
+  }
+  .doc-status { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.5px; }
+  .doc-status.ok { color: var(--success); }
+  .doc-status.missing { color: var(--muted); }
+
+  /* STATUS */
+  .status-box {
+    padding: 14px 16px;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .status-box.success { background: #edf7f1; border: 1px solid #a3d9b8; color: #1A7F4B; display: block; }
+  .status-box.error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; display: block; }
+  .status-box.loading { background: var(--light-gray); border: 1px solid var(--border); color: var(--muted); display: block; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* SPINNER */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: none;
+  }
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .form-grid, .upload-grid { grid-template-columns: 1fr; }
+    .form-grid.three { grid-template-columns: 1fr; }
+    main { padding: 1.5rem 1rem; }
+    .steps-bar { flex-direction: column; }
+    .step-item { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+  </head>
+  <body>
+
+    <header>
+      <div class="logo">
+    <img class="logo-img" src="/static/TELECOM_logo-Photoroom.png" alt="Tunisie Télécom logo" />
+          <div class="logo-sub">DRTS — GESTION DES CONSULTATIONS</div>
+        </div>
+      </div>
+      <div class="header-right" id="clock"></div>
+    </header>
+
+    <main>
+
+      <!-- STEPS -->
+      <div class="steps-bar">
+        <div class="step-item active" onclick="goStep(1)">
+          <div class="step-num">1</div>
+          <div class="step-label">Données de la Consultation</div>
+        </div>
+        <div class="step-item" onclick="goStep(2)">
+          <div class="step-num">2</div>
+          <div class="step-label">Importer les Documents</div>
+        </div>
+        <div class="step-item" onclick="goStep(3)">
+          <div class="step-num">3</div>
+          <div class="step-label">Pré-ouverture & Lettres</div>
+        </div>
+        <div class="step-item" onclick="goStep(4)">
+          <div class="step-num">4</div>
+          <div class="step-label">Générer les Documents</div>
+        </div>
+      </div>
+
+      <!-- STATUS BOX -->
+      <div id="statusBox" class="status-box"></div>
+
+      <!-- ===== STEP 1: DONNÉES ===== -->
+      <div class="panel active" id="panel1">
+        <div class="section-title">Données de la Consultation</div>
+        <div class="section-desc">Renseignez les informations de base. Les
+          champs marqués ✦ sont auto-remplis depuis les fichiers.</div>
+
+        <!-- Removed: Objet N° and Nom du Fournisseur fields per user request -->
+
+        <div class="form-grid">
+          <div class="field">
+            <label>N° Consultation ✦</label>
+            <input type="text" id="n_consultation"
+              placeholder="ex: 11/SA/DAF/DRTS/2026" class="auto-filled" />
+          </div>
+          <div class="field">
+            <label>Date du document</label>
+            <input type="date" id="date" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Date limite de réception</label>
+            <input type="date" id="date_limite" />
+          </div>
+          <div class="field">
+            <label>Date d'ouverture des plis</label>
+            <input type="date" id="date_ouverture" />
+          </div>
+        </div>
+
+        <div class="form-grid full">
+          <div class="field">
+            <label>Objet de la Consultation ✦</label>
+            <textarea id="objet_consultation"
+              placeholder="Description de l'objet de la consultation..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Budget Alloué (DT)</label>
+            <input type="text" id="budget_alloue" placeholder="ex: 42 000 DT" />
+          </div>
+          <div class="field">
+            <label>Rubrique Budgétaire</label>
+            <input type="text" id="rubrique_budgetaire"
+              placeholder="ex: 623340-402C" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Président de Commission</label>
+            <input type="text" id="commission_president"
+              value="Mr Abdelkhalek MANSOUR" />
+          </div>
+          <div class="field">
+            <label>Directeur Régional</label>
+            <input type="text" id="directeur_regional" value="Ahmed ACHOUR" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="goStep(2)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 2: UPLOAD ===== -->
+      <div class="panel" id="panel2">
+        <div class="section-title">Importer les Documents Templates</div>
+        <div class="section-desc">Uploadez vos fichiers .docx. Les données
+          saisies seront injectées automatiquement via les marqueurs
+          <code>{{CHAMP}}</code>.</div>
+
+        <div class="upload-grid">
+          <div class="upload-zone" id="zone_ccap"
+            ondragover="handleDrag(event, 'zone_ccap')"
+            ondragleave="removeDrag('zone_ccap')"
+            ondrop="handleDrop(event, 'ccap', 'zone_ccap')">
+            <input type="file" id="file_ccap" accept=".docx,.doc"
+              onchange="handleFile('ccap', 'zone_ccap', this)" />
+            <span class="upload-icon">📋</span>
+            <div class="upload-label">CCAP</div>
+            <div class="upload-desc">Cahier des Clauses Administratives
+              Particulières</div>
+            <div class="upload-filename" id="fn_ccap"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_lettres"
+            ondragover="handleDrag(event, 'zone_lettres')"
+            ondragleave="removeDrag('zone_lettres')"
+            ondrop="handleDrop(event, 'lettres', 'zone_lettres')">
+            <input type="file" id="file_lettres" accept=".docx,.doc"
+              onchange="handleFile('lettres', 'zone_lettres', this)" />
+            <span class="upload-icon">✉️</span>
+            <div class="upload-label">Lettres</div>
+            <div class="upload-desc">Lettres aux fournisseurs consultés</div>
+            <div class="upload-filename" id="fn_lettres"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_pv_ouverture"
+            ondragover="handleDrag(event, 'zone_pv_ouverture')"
+            ondragleave="removeDrag('zone_pv_ouverture')"
+            ondrop="handleDrop(event, 'pv_ouverture', 'zone_pv_ouverture')">
+            <input type="file" id="file_pv_ouverture" accept=".docx,.doc"
+              onchange="handleFile('pv_ouverture', 'zone_pv_ouverture', this)" />
+            <span class="upload-icon">📂</span>
+            <div class="upload-label">PV d'Ouverture</div>
+            <div class="upload-desc">Procès-verbal d'ouverture des plis</div>
+            <div class="upload-filename" id="fn_pv_ouverture"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_rap_dep"
+            ondragover="handleDrag(event, 'zone_rap_dep')"
+            ondragleave="removeDrag('zone_rap_dep')"
+            ondrop="handleDrop(event, 'rap_dep', 'zone_rap_dep')">
+            <input type="file" id="file_rap_dep" accept=".docx,.doc"
+              onchange="handleFile('rap_dep', 'zone_rap_dep', this)" />
+            <span class="upload-icon">📊</span>
+            <div class="upload-label">Rapport d'Évaluation</div>
+            <div class="upload-desc">Rapport de dépouillement des offres</div>
+            <div class="upload-filename" id="fn_rap_dep"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_fiche_validation"
+            ondragover="handleDrag(event, 'zone_fiche_validation')"
+            ondragleave="removeDrag('zone_fiche_validation')"
+            ondrop="handleDrop(event, 'fiche_validation', 'zone_fiche_validation')">
+            <input type="file" id="file_fiche_validation" accept=".docx,.doc"
+              onchange="handleFile('fiche_validation', 'zone_fiche_validation', this)" />
+            <span class="upload-icon">✅</span>
+            <div class="upload-label">Fiche Validation des Commandes</div>
+            <div class="upload-desc">Fiche de validation et table de
+              phases</div>
+            <div class="upload-filename" id="fn_fiche_validation"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_commission"
+            ondragover="handleDrag(event, 'zone_commission')"
+            ondragleave="removeDrag('zone_commission')"
+            ondrop="handleDrop(event, 'commission', 'zone_commission')">
+            <input type="file" id="file_commission" accept=".docx,.doc"
+              onchange="handleFile('commission', 'zone_commission', this)" />
+            <span class="upload-icon">👥</span>
+            <div class="upload-label">Commission d'Évaluation</div>
+            <div class="upload-desc">Décision composition commission</div>
+            <div class="upload-filename" id="fn_commission"></div>
+          </div>
+
+          <div class="upload-zone" id="zone_note_complement"
+            ondragover="handleDrag(event, 'zone_note_complement')"
+            ondragleave="removeDrag('zone_note_complement')"
+            ondrop="handleDrop(event, 'note_complement', 'zone_note_complement')">
+            <input type="file" id="file_note_complement" accept=".docx,.doc"
+              onchange="handleFile('note_complement', 'zone_note_complement', this)" />
+            <span class="upload-icon">📝</span>
+            <div class="upload-label">Note Complément d'Offre</div>
+            <div class="upload-desc">Demande de complément d'offre</div>
+            <div class="upload-filename" id="fn_note_complement"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(1)">← Retour</button>
+          <button class="btn btn-primary" onclick="parseAndNext()">
+            <span class="spinner" id="parseSpinner"></span>
+            Analyser & Continuer →
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 3: PRÉ-OUVERTURE ===== -->
+      <div class="panel" id="panel3">
+        <div class="section-title">Pré-ouverture & Tableau des Lettres</div>
+        <div class="section-desc">Vérifiez les fournisseurs détectés
+          automatiquement depuis le fichier des lettres et ajoutez vos
+          observations.</div>
+
+        <div class="summary-card">
+          <h3>📋 Récapitulatif Consultation</h3>
+          <div class="summary-row"><span class="summary-key">N°
+              Consultation</span><span class="summary-val"
+              id="sum_n_consultation">—</span></div>
+            <!-- Objet N° and Fournisseur rows removed from summary -->
+          <div class="summary-row"><span class="summary-key">Date
+              Limite</span><span class="summary-val"
+              id="sum_date_limite">—</span></div>
+          <div class="summary-row"><span class="summary-key">Date
+              Ouverture</span><span class="summary-val"
+              id="sum_date_ouverture">—</span></div>
+        </div>
+
+        <div class="section-title"
+          style="font-size:16px; margin-bottom:6px;">Tableau des Lettres
+          Envoyées</div>
+        <div class="section-desc">Nombre de lettres détecté automatiquement.
+          Ajoutez des observations si nécessaire.</div>
+
+        <table class="lettres-table" id="lettresTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fournisseur / Destinataire</th>
+              <th>Téléphone</th>
+              <th>Observations</th>
+            </tr>
+          </thead>
+          <tbody id="lettresBody">
+            <!-- Filled dynamically -->
+          </tbody>
+        </table>
+
+        <button class="btn btn-ghost" onclick="addLettreRow()"
+          style="margin-bottom:1rem; font-size:12px; padding: 8px 16px;">
+          + Ajouter une ligne
+        </button>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(2)">← Retour</button>
+          <button class="btn btn-primary" onclick="goStep(4)">Continuer
+            →</button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 4: GÉNÉRATION ===== -->
+      <div class="panel" id="panel4">
+        <div class="section-title">Générer les Documents</div>
+        <div class="section-desc">Récapitulatif final avant génération. Tous les
+          fichiers uploadés seront remplis et compressés en un ZIP.</div>
+
+        <div class="summary-card">
+          <h3>📁 Fichiers à générer</h3>
+          <div class="docs-list" id="docsList"></div>
+        </div>
+
+        <div class="summary-card">
+          <h3>� Téléchargements</h3>
+          <div id="downloadLinks" class="docs-list"></div>
+        </div>
+
+        <div class="summary-card">
+          <h3>�🔤 Données injectées</h3>
+          <div id="dataPreview"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="goStep(3)">← Retour</button>
+          <button class="btn btn-danger" onclick="generate()" id="generateBtn">
+            <span class="spinner" id="genSpinner"></span>
+            ⬇ Générer et télécharger
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <script>
+// ─── STATE ────────────────────────────────────────────────────────────────
+const files = {};
+let lettresData = [];
+let currentStep = 1;
+const API_BASE = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
+
+// Clock
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleString('fr-TN', {
+    weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Set today's date as default
+document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+// ─── STEP NAV ────────────────────────────────────────────────────────────
+function goStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.panel').forEach((p, i) => {
+    p.classList.toggle('active', i + 1 === n);
+  });
+  document.querySelectorAll('.step-item').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i + 1 === n) s.classList.add('active');
+    else if (i + 1 < n) s.classList.add('done');
+  });
+  clearStatus();
+  if (n === 3) fillSummary();
+  if (n === 4) fillFinalSummary();
+  window.scrollTo(0, 0);
+}
+
+// ─── FILE HANDLING ────────────────────────────────────────────────────────
+function handleFile(fieldName, zoneId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  files[fieldName] = { file, customName: file.name };
+  document.getElementById('zone_' + fieldName).classList.add('has-file');
+  document.getElementById('fn_' + fieldName).textContent = '✓ ' + file.name;
+}
+
+function handleDrag(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('dragging');
+}
+function removeDrag(zoneId) {
+  document.getElementById(zoneId).classList.remove('dragging');
+}
+function handleDrop(e, fieldName, zoneId) {
+  e.preventDefault();
+  removeDrag(zoneId);
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  files[fieldName] = { file, customName: file.name };
+  document.getElementById(zoneId).classList.add('has-file');
+  document.getElementById('fn_' + fieldName).textContent = '✓ ' + file.name;
+}
+
+// ─── PARSE FILES ─────────────────────────────────────────────────────────
+async function parseAndNext() {
+  const spinner = document.getElementById('parseSpinner');
+  spinner.style.display = 'inline-block';
+  showStatus('Analyse des fichiers en cours...', 'loading');
+
+  try {
+    const fd = new FormData();
+    for (const [k, f] of Object.entries(files)) fd.append(k, f.file);
+
+    const res = await fetch(`${API_BASE}/api/parse-files`, { method: 'POST', body: fd });
+    if (!res.ok) {
+      let errorBody = { error: res.statusText };
+      try { errorBody = await res.json(); } catch (_) {}
+      throw new Error(errorBody.error || 'Erreur serveur lors de l’analyse');
+    }
+    const data = await res.json();
+
+    // Auto-fill fields
+    if (data.n_consultation && !document.getElementById('n_consultation').value) {
+      document.getElementById('n_consultation').value = data.n_consultation;
+    }
+    if (data.objet_consultation && !document.getElementById('objet_consultation').value) {
+      document.getElementById('objet_consultation').value = data.objet_consultation;
+    }
+
+    // Lettres
+    if (data.lettres && data.lettres.length > 0) {
+      lettresData = data.lettres;
+    } else {
+      lettresData = [{ destinataire: '', tel: '', observation: '' }];
+    }
+
+    clearStatus();
+    goStep(3);
+  } catch (err) {
+    showStatus('Erreur lors de l\'analyse: ' + err.message, 'error');
+  } finally {
+    spinner.style.display = 'none';
+  }
+}
+
+// ─── STEP 3 ───────────────────────────────────────────────────────────────
+function fillSummary() {
+  const fmt = (id) => document.getElementById(id).value || '—';
+  document.getElementById('sum_n_consultation').textContent = fmt('n_consultation');
+  document.getElementById('sum_date_limite').textContent = fmt('date_limite');
+  document.getElementById('sum_date_ouverture').textContent = fmt('date_ouverture');
+
+  renderLettresTable();
+}
+
+function renderLettresTable() {
+  const tbody = document.getElementById('lettresBody');
+  tbody.innerHTML = '';
+  lettresData.forEach((l, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="badge">L${i + 1}</span></td>
+      <td><input type="text" value="${l.destinataire || ''}" placeholder="Nom du fournisseur"
+          onchange="lettresData[${i}].destinataire = this.value"/></td>
+      <td><input type="text" value="${l.tel || ''}" placeholder="—"
+          onchange="lettresData[${i}].tel = this.value" style="width:120px"/></td>
+      <td><input type="text" value="${l.observation || ''}" placeholder="Observations"
+          onchange="lettresData[${i}].observation = this.value"/></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addLettreRow() {
+  lettresData.push({ destinataire: '', tel: '', observation: '' });
+  renderLettresTable();
+}
+
+function updateCustomName(fieldName, value) {
+  if (files[fieldName]) {
+    files[fieldName].customName = value;
+  }
+}
+
+// ─── STEP 4 ───────────────────────────────────────────────────────────────
+function fillFinalSummary() {
+  const docsList = document.getElementById('docsList');
+  docsList.innerHTML = '';
+
+  const uploadedEntries = Object.entries(files);
+  if (uploadedEntries.length === 0) {
+    const emptyRow = document.createElement('div');
+    emptyRow.className = 'doc-row';
+    emptyRow.innerHTML = `<span class="doc-name">Aucun document uploadé</span>`;
+    docsList.appendChild(emptyRow);
+  } else {
+    uploadedEntries.forEach(([fieldName, fileEntry]) => {
+      const div = document.createElement('div');
+      div.className = 'doc-row';
+
+      const icon = document.createElement('span');
+      icon.className = 'doc-icon';
+      icon.textContent = '📄';
+
+      const nameLabel = document.createElement('span');
+      nameLabel.className = 'doc-name';
+      nameLabel.textContent = fileEntry.file.name;
+
+      const nameInput = document.createElement('input');
+      nameInput.className = 'filename-input';
+      nameInput.type = 'text';
+      nameInput.value = fileEntry.customName || fileEntry.file.name;
+      nameInput.placeholder = 'Nom de sortie';
+      nameInput.addEventListener('change', () => updateCustomName(fieldName, nameInput.value));
+
+      const status = document.createElement('span');
+      status.className = 'doc-status ok';
+      status.textContent = '✓ PRÊT';
+
+      div.appendChild(icon);
+      div.appendChild(nameLabel);
+      div.appendChild(nameInput);
+      div.appendChild(status);
+      docsList.appendChild(div);
+    });
+  }
+
+  // Data preview
+  const downloadLinks = document.getElementById('downloadLinks');
+  if (downloadLinks) downloadLinks.innerHTML = '';
+
+  const preview = document.getElementById('dataPreview');
+  const rows = [
+    ['N° Consultation', document.getElementById('n_consultation').value],
+    ['Objet', (document.getElementById('objet_consultation').value || '').substring(0, 80) + '...'],
+    ['Budget', document.getElementById('budget_alloue').value],
+    ['Nbre de Lettres', lettresData.length],
+  ];
+  preview.innerHTML = rows.map(([k, v]) => `
+    <div class="summary-row">
+      <span class="summary-key">${k}</span>
+      <span class="summary-val">${v || '—'}</span>
+    </div>`).join('');
+}
+
+// ─── GENERATE ─────────────────────────────────────────────────────────────
+async function generate() {
+  const btn = document.getElementById('generateBtn');
+  const spinner = document.getElementById('genSpinner');
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+  showStatus('Génération des documents en cours...', 'loading');
+
+  try {
+    const fd = new FormData();
+
+    // Append files
+    for (const [k, f] of Object.entries(files)) fd.append(k, f.file);
+
+    // Append custom output names
+    const customNames = {};
+    for (const [k, f] of Object.entries(files)) {
+      customNames[k] = f.customName || f.file.name;
+    }
+    fd.append('custom_names', JSON.stringify(customNames));
+
+    // Append form fields
+    const fields = ['n_consultation', 'date',
+            'date_limite', 'date_ouverture', 'objet_consultation',
+                    'budget_alloue', 'rubrique_budgetaire',
+                    'commission_president', 'directeur_regional'];
+    fields.forEach(f => {
+      fd.append(f, document.getElementById(f).value || '');
+    });
+
+    // Append lettres observations
+    fd.append('observations', JSON.stringify(lettresData.map(l => l.observation || '')));
+
+    const res = await fetch(`${API_BASE}/api/generate`, { method: 'POST', body: fd });
+    if (!res.ok) {
+      let errorBody = { error: res.statusText };
+      try { errorBody = await res.json(); } catch (_) {}
+      throw new Error(errorBody.error || 'Erreur serveur lors de la génération');
+    }
+
+    const data = await res.json();
+    if (!data.files || !Array.isArray(data.files) || data.files.length === 0) {
+      throw new Error('Aucun fichier généré');
+    }
+
+    const downloadLinks = document.getElementById('downloadLinks');
+    downloadLinks.innerHTML = data.files.map((filename) => `
+      <div class="doc-row">
+        <span class="doc-icon">📄</span>
+        <span class="doc-name">${filename}</span>
+        <a class="btn btn-ghost" href="${API_BASE}/download/${encodeURIComponent(filename)}">Télécharger</a>
+      </div>
+    `).join('');
+
+    showStatus('✓ Documents générés. Téléchargez-les individuellement ci-dessous.', 'success');
+  } catch (err) {
+    showStatus('Erreur: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+  }
+}
+
+// ─── STATUS ──────────────────────────────────────────────────────────────
+function showStatus(msg, type) {
+  const box = document.getElementById('statusBox');
+  box.textContent = msg;
+  box.className = 'status-box ' + type;
+}
+function clearStatus() {
+  const box = document.getElementById('statusBox');
+  box.className = 'status-box';
+  box.textContent = '';
+}
+</script>
+  </body>
+</html>
